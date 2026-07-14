@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BI看板Pro</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <div class="brand-logo"><svg viewBox="0 0 24 24" width="28" height="28"><path fill="currentColor" d="M3 3v18h18V3H3zm16 16H5V5h14v14zM7 12h2v5H7v-5zm4-3h2v8h-2V9zm4-2h2v10h-2V7z"/></svg></div>
+      <div class="brand-text"><h1>BI看板Pro</h1><span>数据驱动决策</span></div>
+    </div>
+    <nav class="topbar-nav">
+      <button class="nav-btn active" id="navGenerate" onclick="switchView('generate')">生成看板</button>
+      <button class="nav-btn" id="navHistory" onclick="switchView('history')">历史记录</button>
+    </nav>
+    <div class="topbar-status"><span class="status-dot"></span><span class="status-text">服务就绪</span></div>
+  </div>
+</header>
+
+<div class="container">
+  <!-- 视图1：生成看板 -->
+  <div id="viewGenerate" class="view">
+    <div class="layout">
+      <aside class="panel sidebar">
+        <div class="form-group">
+          <label class="form-label">上传Excel文件</label>
+          <div class="upload-area" id="uploadArea" onclick="document.getElementById('fileInput').click()">
+            <!-- 空状态 -->
+            <div id="uploadEmpty" class="upload-empty">
+              <svg viewBox="0 0 24 24" width="40" height="40"><path fill="currentColor" d="M14 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8l-6-6zm-1 7V3.5L18.5 9H13zM6 20V4h5v7h7v9H6z"/></svg>
+              <div class="upload-text">点击或拖拽Excel文件</div>
+              <div class="upload-hint">支持 .xlsx / .xls</div>
+            </div>
+            <!-- 已上传状态 -->
+            <div id="uploadDone" class="upload-done" style="display:none">
+              <div class="upload-done-icon">
+                <svg viewBox="0 0 24 24" width="32" height="32"><path fill="currentColor" d="M14 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8l-6-6zm-1 7V3.5L18.5 9H13zM6 20V4h5v7h7v9H6z"/></svg>
+                <span class="upload-check"><svg viewBox="0 0 24 24" width="14" height="14"><path fill="currentColor" d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg></span>
+              </div>
+              <div class="upload-done-info">
+                <div class="upload-done-name" id="fileName"></div>
+                <div class="upload-done-meta">
+                  <span id="fileSize"></span>
+                  <span class="upload-done-tag" id="fileType"></span>
+                </div>
+              </div>
+              <button class="upload-done-remove" onclick="clearFile(event)" title="移除文件">
+                <svg viewBox="0 0 24 24" width="16" height="16"><path fill="currentColor" d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+              </button>
+            </div>
+            <input type="file" id="fileInput" accept=".xlsx,.xls" style="display:none" onchange="onFileSelected(this)">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">看板标题</label>
+          <input type="text" id="dashTitle" placeholder="如：户外产品周报">
+        </div>
+        <div class="form-group">
+          <label class="form-label">负责人</label>
+          <input type="text" id="dashOwner" placeholder="如：产品运营团队">
+        </div>
+        <div class="form-group">
+          <label class="form-label">日期范围</label>
+          <input type="text" id="dashDate" placeholder="留空自动检测">
+        </div>
+        <button class="btn btn-primary" id="generateBtn" onclick="generate()">生成看板</button>
+      </aside>
+
+      <main class="content">
+        <section class="panel result-panel">
+          <div class="panel-header">
+            <span class="dot dot-green"></span>
+            <span>生成结果</span>
+            <div id="resultActions" class="result-actions" style="display:none">
+              <button class="action-pill primary" onclick="openResult()">打开看板</button>
+              <button class="action-pill" onclick="downloadResult()">下载</button>
+            </div>
+          </div>
+          <div id="resultArea">
+            <div class="empty-state">
+              <div class="canvas-placeholder">
+                <svg viewBox="0 0 24 24" width="48" height="48"><path fill="currentColor" d="M3 3v18h18V3H3zm16 16H5V5h14v14zM7 12h2v5H7v-5zm4-3h2v8h-2V9zm4-2h2v10h-2V7z"/></svg>
+                <p>等待生成</p>
+                <span class="canvas-hint">上传Excel后点击"生成看板"</span>
+              </div>
+            </div>
+          </div>
+        </section>
+        <section class="panel">
+          <div class="panel-header"><span class="dot dot-blue"></span><span>运行日志</span></div>
+          <div class="log-panel"><div class="log-content" id="logContent"><div class="log-line log-sys">[系统] BI看板Pro就绪</div></div></div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- 视图2：历史记录 -->
+  <div id="viewHistory" class="view" style="display:none">
+    <section class="panel">
+      <div class="panel-header">
+        <span class="dot dot-blue"></span><span>历史记录</span>
+        <button class="action-pill" style="margin-left:auto" onclick="clearHistory()">清空</button>
+      </div>
+      <div class="history-list" id="historyList"><div class="empty">暂无记录</div></div>
+    </section>
+  </div>
+</div>
+
+<!-- 进度遮罩 -->
+<div id="progressOverlay" class="progress-overlay" style="display:none">
+  <div class="progress-card">
+    <div class="progress-spinner"></div>
+    <h3 id="progressTitle">正在生成看板...</h3>
+    <p id="progressDetail">请稍候</p>
+  </div>
+</div>
+
+<script src="/static/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+.env
+__pycache__/
+*.pyc
+*.pyo
+python_embed/
+unins000.*
+dist/
+build/
+*.log
+uploads/
+output/
+history.json
+*.xlsx
+*.xls
+.DS_Store
+Thumbs.db
